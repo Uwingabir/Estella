@@ -41,7 +41,7 @@ class Product(db.Model):
     unit_cost = db.Column(db.Float, nullable=False, default=0.0)
     stock_quantity = db.Column(db.Integer, nullable=False, default=0)
     low_stock_threshold = db.Column(db.Integer, nullable=False, default=5)
-    image_url = db.Column(db.String(300), default="")
+    image_url = db.Column(db.Text, default="")
     is_available = db.Column(db.Boolean, default=True, nullable=False)
     is_customizable = db.Column(db.Boolean, default=False, nullable=False)
     is_sample_data = db.Column(db.Boolean, default=False, nullable=False)

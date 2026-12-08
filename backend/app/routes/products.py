@@ -1,3 +1,4 @@
+import base64
 import os
 import uuid
 from flask import Blueprint, request, jsonify, current_app, send_from_directory
@@ -179,12 +180,19 @@ def upload_product_image(product_id: int):
         return jsonify({"error": "Invalid image format. Allowed: png, jpg, jpeg, webp, gif"}), 400
 
     ext = file.filename.rsplit(".", 1)[1].lower()
-    fname = secure_filename(f"prod_{product_id}_{uuid.uuid4().hex[:8]}.{ext}")
-    upload_dir = current_app.config["UPLOAD_FOLDER"]
-    os.makedirs(upload_dir, exist_ok=True)
-    file.save(os.path.join(upload_dir, fname))
+    if os.getenv("VERCEL"):
+        # Serverless filesystem is ephemeral; store image inline in DB so product photos persist cleanly
+        raw_bytes = file.read()
+        mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+        b64 = base64.b64encode(raw_bytes).decode("ascii")
+        prod.image_url = f"data:{mime};base64,{b64}"
+    else:
+        fname = secure_filename(f"prod_{product_id}_{uuid.uuid4().hex[:8]}.{ext}")
+        upload_dir = current_app.config["UPLOAD_FOLDER"]
+        os.makedirs(upload_dir, exist_ok=True)
+        file.save(os.path.join(upload_dir, fname))
+        prod.image_url = f"/api/products/uploads/{fname}"
 
-    prod.image_url = f"/api/products/uploads/{fname}"
     log_activity(user, "upload_product_image", "product", f"Uploaded image for '{prod.name}'", prod.id)
     db.session.commit()
     return jsonify({"image_url": prod.image_url, "product": prod.to_dict()})
