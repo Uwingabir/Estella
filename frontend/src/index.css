@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #fbf7f0;
+    color: #261008;
+  }
+
+  h1, h2, .font-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+}
+
+@layer components {
+  .estella-card {
+    @apply bg-white rounded-2xl border border-cream-300/80 shadow-soft;
+  }
+
+  .estella-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-espresso-900 to-espresso-800 px-4 py-2.5 text-sm font-semibold text-gold-200 shadow-sm hover:from-espresso-800 hover:to-espresso-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .estella-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 px-4 py-2.5 text-sm font-semibold text-espresso-950 shadow-gold hover:from-gold-400 hover:to-gold-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .estella-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cream-400 bg-white px-4 py-2 text-sm font-medium text-espresso-800 hover:bg-cream-200/70 transition-all disabled:opacity-50;
+  }
+
+  .estella-input {
+    @apply w-full rounded-xl border border-cream-400/90 bg-cream-50/70 px-3.5 py-2.5 text-sm text-espresso-900 placeholder:text-espresso-500/50 focus:border-gold-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold-400/30 transition;
+  }
+
+  .estella-label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-espresso-700 mb-1.5;
+  }
+}
+
+/* Custom subtle warm scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f5ece0;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4b999;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b67d1b;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
