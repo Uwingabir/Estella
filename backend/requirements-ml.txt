@@ -1,0 +1,3 @@
+# Optional ML & Dev Testing Dependencies (for Docker / local dev; omitted from Vercel serverless to stay under 250MB)
+scikit-learn>=1.5.1
+pytest>=8.3.2
