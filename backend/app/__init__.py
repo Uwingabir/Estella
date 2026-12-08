@@ -1,5 +1,6 @@
 import os
-from flask import Flask, jsonify
+from pathlib import Path
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from app.config import Config
 from app.extensions import db, jwt
@@ -31,6 +32,19 @@ def create_app(config_class=Config) -> Flask:
             "service": "Estella Bakery AI Management System",
             "database": "postgresql" if "postgresql" in app.config["SQLALCHEMY_DATABASE_URI"] else "sqlite",
         })
+
+    # Serve built React frontend in single-container deployments (e.g. Railway / Docker)
+    frontend_dist = Path(__file__).resolve().parent.parent / "frontend_dist"
+    if frontend_dist.is_dir():
+        @app.route("/", defaults={"path": ""})
+        @app.route("/<path:path>")
+        def serve_spa(path: str):
+            if path.startswith("api/"):
+                return jsonify({"error": "API endpoint not found"}), 404
+            target = frontend_dist / path
+            if path and target.is_file():
+                return send_from_directory(str(frontend_dist), path)
+            return send_from_directory(str(frontend_dist), "index.html")
 
     @jwt.unauthorized_loader
     def missing_token_callback(reason):

@@ -180,8 +180,8 @@ def upload_product_image(product_id: int):
         return jsonify({"error": "Invalid image format. Allowed: png, jpg, jpeg, webp, gif"}), 400
 
     ext = file.filename.rsplit(".", 1)[1].lower()
-    if os.getenv("VERCEL"):
-        # Serverless filesystem is ephemeral; store image inline in DB so product photos persist cleanly
+    if os.getenv("VERCEL") or os.getenv("RAILWAY_ENVIRONMENT") or os.getenv("RAILWAY_PROJECT_ID"):
+        # Cloud container filesystem is ephemeral; store image inline in DB so product photos persist across deploys
         raw_bytes = file.read()
         mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
         b64 = base64.b64encode(raw_bytes).decode("ascii")
