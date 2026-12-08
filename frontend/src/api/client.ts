@@ -1,4 +1,11 @@
 const TOKEN_KEY = "estella_bakery_token";
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+export function apiUrl(path: string): string {
+  if (!path) return "";
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -22,7 +29,7 @@ export async function apiFetch<T = any>(path: string, options: RequestInit = {})
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(apiUrl(path), { ...options, headers });
   if (res.status === 401 && path !== "/api/auth/login") {
     setToken(null);
     window.dispatchEvent(new Event("estella-unauthorized"));
@@ -46,7 +53,7 @@ export async function apiFetch<T = any>(path: string, options: RequestInit = {})
 
 export async function apiDownload(path: string, filename: string) {
   const token = getToken();
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {

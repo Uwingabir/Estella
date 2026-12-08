@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Plus, Search, Upload, Edit3, Trash2, CakeSlice, CheckCircle2, XCircle } from "lucide-react";
-import { apiFetch } from "../api/client";
+import { apiFetch, apiUrl } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { formatCurrency } from "../utils/format";
 import type { Product, ProductCategory } from "../types";
@@ -195,7 +195,7 @@ export const ProductsPage: React.FC = () => {
             {/* Image Header */}
             <div className="relative h-44 bg-gradient-to-br from-espresso-900 via-espresso-800 to-gold-700/40 flex items-center justify-center overflow-hidden">
               {p.image_url ? (
-                <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                <img src={apiUrl(p.image_url)} alt={p.name} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex flex-col items-center text-gold-300/80">
                   <CakeSlice className="h-12 w-12 mb-1" />
