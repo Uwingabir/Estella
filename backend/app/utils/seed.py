@@ -27,15 +27,47 @@ def utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+def ensure_real_owner_and_remove_company_email():
+    """Migrates any previously seeded database off placeholder @estellabakery.com emails to Gideon's real account."""
+    changed = False
+    business = Business.query.first()
+    if business and business.email and "estellabakery.com" in business.email.lower():
+        business.email = ""
+        changed = True
+
+    old_owner = User.query.filter_by(email="owner@estellabakery.com").first()
+    gideon = User.query.filter_by(email="gideonsafi@gmail.com").first()
+    if old_owner and not gideon:
+        old_owner.full_name = "Gideon"
+        old_owner.email = "gideonsafi@gmail.com"
+        old_owner.job_title = "Owner"
+        old_owner.set_password("Estella123@")
+        changed = True
+
+    old_mgr = User.query.filter_by(email="manager@estellabakery.com").first()
+    if old_mgr and not User.query.filter_by(email="grace.manager@gmail.com").first():
+        old_mgr.email = "grace.manager@gmail.com"
+        changed = True
+
+    old_staff = User.query.filter_by(email="staff@estellabakery.com").first()
+    if old_staff and not User.query.filter_by(email="daniel.staff@gmail.com").first():
+        old_staff.email = "daniel.staff@gmail.com"
+        changed = True
+
+    if changed:
+        db.session.commit()
+
+
 def seed_initial_data():
-    """Creates Estella Bakery business, default users, and realistic sample demonstration data."""
+    """Creates Estella Bakery business, owner Gideon, and realistic sample demonstration data."""
     if Business.query.first():
+        ensure_real_owner_and_remove_company_email()
         return
 
     rng = random.Random(42)
     now = utcnow()
 
-    # 1. Business Profile
+    # 1. Business Profile (No company email)
     business = Business(
         name="Estella Bakery",
         slug="estella-bakery",
@@ -44,7 +76,7 @@ def seed_initial_data():
         currency_code="RWF",
         currency_symbol="FRW ",
         phone="+250 788 284 991",
-        email="hello@estellabakery.com",
+        email="",
         address="KG 14 Ave, Kimihurura, Kigali",
         logo_url="/estella-logo.jpg",
         settings_json={
@@ -57,24 +89,24 @@ def seed_initial_data():
     db.session.add(business)
     db.session.flush()
 
-    # 2. Default Accounts (Owner, Manager, Employee)
+    # 2. Accounts (Owner: Gideon + sample Manager & Employee)
     owner = User(
         business_id=business.id,
-        full_name="Estella M. (Owner)",
-        email="owner@estellabakery.com",
-        phone="+1 (555) 284-0001",
+        full_name="Gideon",
+        email="gideonsafi@gmail.com",
+        phone="+250 788 284 991",
         role="owner",
-        job_title="Founder & Managing Owner",
+        job_title="Owner",
         permissions=DEFAULT_ROLE_PERMISSIONS["owner"],
         is_active=True,
     )
-    owner.set_password("EstellaOwner2026!")
+    owner.set_password("Estella123@")
 
     manager = User(
         business_id=business.id,
         full_name="Grace Kamau",
-        email="manager@estellabakery.com",
-        phone="+1 (555) 284-0002",
+        email="grace.manager@gmail.com",
+        phone="+250 788 284 992",
         role="manager",
         job_title="Bakery Operations Manager",
         permissions=DEFAULT_ROLE_PERMISSIONS["manager"],
@@ -85,8 +117,8 @@ def seed_initial_data():
     baker = User(
         business_id=business.id,
         full_name="Daniel Osei",
-        email="staff@estellabakery.com",
-        phone="+1 (555) 284-0003",
+        email="daniel.staff@gmail.com",
+        phone="+250 788 284 993",
         role="employee",
         job_title="Pastry Chef & Counter Associate",
         permissions=DEFAULT_ROLE_PERMISSIONS["employee"],

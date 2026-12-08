@@ -23,8 +23,12 @@ def _login(client, email, password):
 
 def test_health_and_rbac(client):
     assert client.get("/api/health").status_code == 200
-    owner_token = _login(client, "owner@estellabakery.com", "EstellaOwner2026!")
-    staff_token = _login(client, "staff@estellabakery.com", "Staff2026!")
+    owner_token = _login(client, "gideonsafi@gmail.com", "Estella123@")
+    staff_token = _login(client, "daniel.staff@gmail.com", "Staff2026!")
+
+    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {owner_token}"}).get_json()
+    assert me["user"]["full_name"] == "Gideon"
+    assert me["business"]["email"] == ""
 
     # Owner can view employees and financials
     assert client.get("/api/employees", headers={"Authorization": f"Bearer {owner_token}"}).status_code == 200
@@ -38,7 +42,7 @@ def test_health_and_rbac(client):
 
 
 def test_no_bread_rule_and_product_crud(client):
-    token = _login(client, "owner@estellabakery.com", "EstellaOwner2026!")
+    token = _login(client, "gideonsafi@gmail.com", "Estella123@")
     hdr = {"Authorization": f"Bearer {token}"}
     cats = client.get("/api/products/categories", headers=hdr).get_json()["categories"]
     assert all("bread" not in c["name"].lower() for c in cats)
@@ -58,7 +62,7 @@ def test_no_bread_rule_and_product_crud(client):
 
 
 def test_accounting_no_double_counting(client):
-    token = _login(client, "owner@estellabakery.com", "EstellaOwner2026!")
+    token = _login(client, "gideonsafi@gmail.com", "Estella123@")
     hdr = {"Authorization": f"Bearer {token}"}
 
     before = client.get("/api/expenses?period=month", headers=hdr).get_json()["financial_summary"]
@@ -80,7 +84,7 @@ def test_accounting_no_double_counting(client):
 
 
 def test_production_consumes_ingredients_and_updates_stock(client):
-    token = _login(client, "owner@estellabakery.com", "EstellaOwner2026!")
+    token = _login(client, "gideonsafi@gmail.com", "Estella123@")
     hdr = {"Authorization": f"Bearer {token}"}
 
     prods = client.get("/api/products", headers=hdr).get_json()["products"]
@@ -106,7 +110,7 @@ def test_production_consumes_ingredients_and_updates_stock(client):
 
 
 def test_reports_ml_and_stella_ai_action_confirmation(client):
-    token = _login(client, "owner@estellabakery.com", "EstellaOwner2026!")
+    token = _login(client, "gideonsafi@gmail.com", "Estella123@")
     hdr = {"Authorization": f"Bearer {token}"}
 
     # Reports + ML

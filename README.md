@@ -18,13 +18,10 @@
   - **Stella — AI Business Partner:** Friendly, professional female AI virtual partner strictly grounded in live database records (zero invented numbers) with confirmation-gated actions for recording expenses, creating orders, and restocking ingredients.
 - **Clear Sample Data Separation:** Initial demonstration records are flagged `is_sample_data=True` with a `Demo` badge, a one-click filter toggle, and an Owner-only **Clear Demo Data** button to switch cleanly to real records.
 
-## Default Demo Accounts
+## Owner Account Setup
 
-| Role | Email | Password |
-|------|-------|----------|
-| **Owner** | `owner@estellabakery.com` | `EstellaOwner2026!` |
-| **Manager** | `manager@estellabakery.com` | `Manager2026!` |
-| **Employee** | `staff@estellabakery.com` | `Staff2026!` |
+- The primary bakery owner account is configured for **Gideon** (`gideonsafi@gmail.com`).
+- Additional Manager and Employee accounts can be created and managed directly from **Team & Audit Log** inside the app.
 
 ## Local Quick Start (Windows PowerShell)
 

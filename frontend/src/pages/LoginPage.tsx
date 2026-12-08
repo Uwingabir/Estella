@@ -3,35 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Lock, Mail, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-const DEMO_ACCOUNTS = [
-  {
-    role: "Owner",
-    name: "Estella M.",
-    email: "owner@estellabakery.com",
-    pass: "EstellaOwner2026!",
-    desc: "Full access: Financials, P&L, Team, AI Partner, Settings",
-  },
-  {
-    role: "Manager",
-    name: "Grace Kamau",
-    email: "manager@estellabakery.com",
-    pass: "Manager2026!",
-    desc: "Operations, Orders, Inventory, Production, Reports & AI",
-  },
-  {
-    role: "Employee",
-    name: "Daniel Osei",
-    email: "staff@estellabakery.com",
-    pass: "Staff2026!",
-    desc: "POS Sales, Custom Orders, Production & Stock Usage",
-  },
-];
-
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("owner@estellabakery.com");
-  const [password, setPassword] = useState("EstellaOwner2026!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -103,7 +79,7 @@ export const LoginPage: React.FC = () => {
           <div className="mb-8">
             <h2 className="font-display text-3xl font-bold text-espresso-900">Welcome Back</h2>
             <p className="mt-1.5 text-sm text-espresso-600">
-              Sign in to manage daily bakery operations or monitor Estella Bakery remotely.
+              Sign in with your Estella Bakery account to manage daily operations or monitor the bakery remotely.
             </p>
           </div>
 
@@ -115,7 +91,7 @@ export const LoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="estella-label">Work Email</label>
+              <label className="estella-label">Email Address</label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-espresso-400" />
                 <input
@@ -124,7 +100,8 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="estella-input pl-10"
-                  placeholder="owner@estellabakery.com"
+                  placeholder="Enter your email address"
+                  autoComplete="email"
                 />
               </div>
             </div>
@@ -139,7 +116,8 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="estella-input pl-10"
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
                 />
               </div>
             </div>
@@ -154,37 +132,15 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Quick Role Switcher for Testing RBAC */}
-          <div className="mt-8 rounded-2xl border border-cream-300 bg-white p-4 shadow-soft">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-espresso-700 mb-3">
+          {/* Clean Role Security Notice */}
+          <div className="mt-8 rounded-2xl border border-cream-300 bg-white p-4 shadow-soft text-xs text-espresso-600 space-y-1.5">
+            <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-espresso-800">
               <ShieldCheck className="h-4 w-4 text-gold-600" />
-              Quick Demo Role Access
+              Role-Based Access Control
             </div>
-            <div className="space-y-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(acc.email);
-                    setPassword(acc.pass);
-                  }}
-                  className={`w-full text-left rounded-xl border px-3.5 py-2.5 transition ${
-                    email === acc.email
-                      ? "border-gold-500 bg-gold-50/70"
-                      : "border-cream-200 hover:bg-cream-100"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-espresso-900">
-                      {acc.role} — {acc.name}
-                    </span>
-                    <span className="text-[11px] font-mono text-gold-700">{acc.email}</span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-espresso-500">{acc.desc}</p>
-                </button>
-              ))}
-            </div>
+            <p className="leading-relaxed">
+              Estella Bakery accounts are managed by the owner. Managers and bakery staff receive tailored permissions for sales, orders, inventory, and production.
+            </p>
           </div>
         </div>
       </div>
